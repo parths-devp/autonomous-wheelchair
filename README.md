@@ -156,6 +156,12 @@ The ramp traction calculation requires a friction coefficient of about 0.68 at t
 | NEMA 17 steering mechanism | Built/mechanically assembled; no recorded steering test result | Not verified |
 | Dead-reckoning localization | No encoders, steering-angle feedback, or IMU-based pose tracking in the report | Not implemented/verified |
 
+## Project details and budget
+
+The report identifies this as Mini Project (1VSRA345), Semester V, Theme T5 (Dead reckoning localization system), Group G03, academic year 2026–2027. The work was submitted on 16 November 2026 at Walchand College of Engineering, Sangli.
+
+The report's priced prototype items total **₹12,730** (pricing dated 16 November 2026): ₹7,610 in laboratory-stock items, ₹3,921 in purchased items, and ₹1,199 in printing filament. Fabricated frame/deck parts, workshop hardware, and some shared facilities are not fully costed, so this is not a complete project cost.
+
 ## Limitations and safety
 
 - No human occupant was used during testing; no occupied-wheelchair testing is supported.
