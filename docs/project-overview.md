@@ -1,36 +1,53 @@
 # Project Overview
 
-## Goal
+## Purpose
 
-Develop an experimental assistive wheelchair prototype that can detect nearby obstacles and make basic movement decisions to support mobility for a visually impaired user.
+This mini project explores a low-cost assistive wheelchair prototype for visually impaired users by combining person detection, camera-based distance estimation, ultrasonic proximity sensing, and a stepper-driven test platform. The prototype is intended for controlled, unoccupied indoor experiments; it is not a certified mobility device.
 
-## Subsystems
+## Hardware platform
 
-1. **Camera capture:** OV5647 camera frames are captured through Picamera2 on the Raspberry Pi 4.
-2. **Object detection:** YOLO11n NCNN currently detects the COCO person class and returns bounding boxes.
-3. **Person distance estimation:** A linear regression model estimates person distance from bounding-box height and/or area. Training data currently covers four reference distances from 1.0 m to 2.5 m.
-4. **Proximity sensing:** Three HC-SR04 sensors measure front/centre, left, and right distances.
-5. **Obstacle control:** The Raspberry Pi motor controller currently uses the front sensor with a 15 cm stop threshold and 25 cm clear threshold. Invalid or stale sensor data causes STOP.
-6. **Drive control:** USB serial commands are sent to an Arduino Uno, which generates STEP and DIR signals for a TB6600 and NEMA 23 drive motor.
+- Raspberry Pi 4 Model B Rev 1.5 (main computer)
+- OV5647 Raspberry Pi Camera Module Rev 1.3
+- Three HC-SR04 ultrasonic sensors (front/centre, left, right)
+- Arduino Uno (serial motor interface)
+- TB6600 stepper driver and NEMA 23 traction stepper
+- Separate NEMA 17 steering stepper, printed gears, steering shaft, and linkage
+- Four-wheel prototype chassis, about 7 kg in the report's load model
 
-## Current code
+**Controller correction:** The report text mentions an ESP32 in several places, but the actual prototype's low-level motor interface is an **Arduino Uno**. Repository documentation and firmware use Arduino Uno.
 
-- `software/raspberry_pi/object_detection/object_detection_person.py` — person-only YOLO detection.
-- `machine_learning/training/training.py` — trains and evaluates the person-distance regression models.
-- `software/raspberry_pi/distance_estimation/camera distance estimation.py` — camera inference and person-distance display.
-- `software/raspberry_pi/ultrasonic_sensors/ultrasonic.py` — three-sensor JSON producer.
-- `software/raspberry_pi/motor_control/obstacle_motor_controller.py` — front-sensor obstacle stop and forward resume.
-- `software/raspberry_pi/motor_control/motor_test.py` — manual serial motor test.
-- `software/arduino/motor_controller/motor_controller.ino` — Arduino TB6600 pulse controller.
+## System components and software
 
-## Current scope and limitations
+1. **Camera capture:** Picamera2 captures 640 × 480 frames from the OV5647 on the Raspberry Pi.
+2. **Person detection:** YOLO11n exported to NCNN detects COCO class 0 (person) only. Current configured confidence threshold is 0.3.
+3. **Person-distance regression:** Bounding-box height and area are used as features for linear regression. The training data covers 1.0, 1.5, 2.0, and 2.5 m.
+4. **Ultrasonic sensing:** Three HC-SR04 sensors are read sequentially via gpiozero. Latest distances and timestamp are written to `/dev/shm/ultrasonic_distances.json`.
+5. **Obstacle control:** The Pi-side controller currently uses the front sensor only. Stop at ≤15 cm, resume at ≥25 cm, retain state between thresholds, and stop for invalid/stale data.
+6. **Drive interface:** USB serial at 115200 baud sends F/B/S and heartbeat H to the Arduino Uno. The Uno generates STEP/DIR signals for the TB6600/NEMA 23.
+7. **Steering:** The separate NEMA 17 drives a 20-tooth pinion and 78-tooth gear (3.9:1) connected to a central steering shaft and caster linkage. Steering control from the Pi is not integrated or tested.
 
-The motor interface supports forward, backward, and stop commands. The automatic obstacle controller currently makes forward/stop decisions from the front HC-SR04 only; left and right measurements are logged but not yet used for steering. Camera detections are person-only. The camera-based regression output is not fused with individual ultrasonic returns because a single ultrasonic measurement cannot provide depth for every object in the camera frame.
+## Reported calibration and model results
 
-## Development principles
+- Camera checkerboard calibration: 11 × 7 inner corners, 20 mm squares, 20 captures, 1296 × 972 px; RMS reprojection error 0.36 px (target 0.5 px).
+- Ultrasonic linear calibration: RMS error 0.99 cm (target 2 cm). Reported correction is `d_cal = 1.0346 × d_raw − 1.7707 cm`; the current sensor code does not apply it and uses raw measurements.
+- Person-distance model: 120 samples (30 at each of four distances), 90 training and 30 held-out; combined features gave MAE 9.95 cm, RMSE 12.0 cm, R² 0.9539. Only 22/30 held-out samples were within 15 cm and maximum absolute error was 22.1 cm. The split was among samples from the same four distance groups, so it is not independent validation across people, environments, or new distances.
 
-- Keep camera inference and GPIO sensing in their separate Python environments.
-- Validate each subsystem independently before integration.
-- Record calibration data and test conditions.
-- Report measured performance only; do not treat model evaluation on the current dataset as generalization evidence.
-- Keep a physical emergency stop and supervised operation throughout development.
+## Current integration status
+
+The Pi vision pipeline and ultrasonic pipeline are separate. Camera detections are not fused with ultrasonic ranges and do not directly command movement. The automatic motor controller is a front-sensor forward/stop program; side-sensor response and steering integration are not implemented. The Arduino motor firmware and Pi control utilities are integration-stage code and have not been fully validated as a complete system.
+
+No integrated stopping-response result, measured detection FPS/confidence validation against requirements, motor test result, steering test result, or dead-reckoning pose estimate is recorded in the report.
+
+## Repository entry points
+
+- `software/raspberry_pi/object_detection/object_detection_person.py` — person detection
+- `machine_learning/training/training.py` — train/evaluate distance regression
+- `software/raspberry_pi/distance_estimation/camera distance estimation.py` — person distance inference
+- `software/raspberry_pi/ultrasonic_sensors/ultrasonic.py` — three sensor reader
+- `software/raspberry_pi/motor_control/obstacle_motor_controller.py` — front-sensor stop/resume controller
+- `software/raspberry_pi/motor_control/motor_test.py` — manual serial test
+- `software/arduino/motor_controller/motor_controller.ino` — Uno firmware
+
+## Safety and development priorities
+
+The prototype has no occupant-safe braking validation, no verified integrated emergency stop, no encoder/steering feedback or IMU-based localization. Use raised-wheel initial tests and controlled, supervised, low-speed unoccupied tests only. Priority work is to finish subsystem/integration testing, shorten sensor latency, apply calibration, improve distance-model coverage, validate the steering mechanism, and add feedback/localization before any scaled-up or occupied design.
