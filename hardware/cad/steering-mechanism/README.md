@@ -1,24 +1,29 @@
-# Steering mechanism CAD
+# Steering Mechanism CAD
 
-This directory is for the castor-wheel steering assembly, linkage, gears, shaft, and NEMA 17 motor mount.
+This directory is for the front-caster steering assembly, linkage, steering shaft, printed gears, and NEMA 17 motor mount.
 
-## Design details recorded during development
+## Reported mechanism
 
-- Two castor wheels, approximately 300 g each.
-- The two wheel assemblies are connected through a shaft arrangement; a 120 mm shaft dimension was discussed.
-- Steering actuation uses a NEMA 17 stepper motor and a pair of printed gears.
-- Gear outside diameter discussed: 120 mm.
-- Gear face width: 15 mm.
-- Gear material: PLA.
-- Print process: Bambu FDM printer.
-- Infill: 15% rectilinear.
-- Linkage angle used in the torque calculation: 65 degrees.
-- The pivot is offset from the wheel centre; the pivot-to-outer-face dimension discussed was 40 mm.
+- Steering actuator: separate NEMA 17 stepper motor.
+- Gear pair: 20-tooth pinion driving a 78-tooth steering gear.
+- Nominal gear ratio: 78/20 = 3.9:1.
+- The gear drives a central steering shaft connected to the two front swivel casters through a linkage.
+- The report describes the geometry as Ackermann-type, but caster angles were not measured; ideal Ackermann steering behaviour is therefore not verified.
+- PLA FDM printed gears were used; the report records 15% rectilinear infill.
 
-Treat these as design inputs from the prototype discussion, not as a complete released drawing. Confirm each dimension against the latest CAD model before manufacturing or using it in strength calculations.
+The report's mechanical model uses a 7 kg prototype, 0.43 m wheelbase, 0.50 m track, and 0.05 m wheel radius. Confirm these calculation inputs against the physical build before using them in revised designs.
+
+## Reported steering calculation
+
+- Estimated steering motor torque required: 0.227 N·m.
+- Design torque using a factor of 2.5: 0.568 N·m.
+- NEMA 17 holding torque used for comparison: 0.40 N·m.
+- Calculated torque margin: 1.8, below the stated 2.5 design target.
+
+These are design calculations, not a measured steering test. The report does not record a verified steering-angle range, loaded torque test, repeatability test, or integration with the Raspberry Pi obstacle controller. The NEMA 17 steering motor is not currently commanded by the automatic motor-control software.
 
 ## Files to add
 
-Include the native Fusion 360 design, STEP export, gear drawings, linkage dimensions, shaft dimensions, motor mounting details, and a calculation sheet covering torque, tooth strength, shaft loading, and printed-part limitations.
+Include the native CAD design, STEP export, gear drawings, linkage dimensions, shaft dimensions, motor mounting details, and a calculation sheet covering torque, tooth strength, shaft loading, and printed-part limitations.
 
-PLA printed gears are sensitive to temperature, layer orientation, infill, and impact. The current print settings alone do not establish a safe load rating.
+PLA printed gears are sensitive to temperature, layer orientation, infill, and impact. The current print settings and calculated torque do not establish a safe load rating. Verify gear engagement, mechanical stops, steering travel, backlash, and fastener retention on the physical prototype before operation.
