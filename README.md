@@ -17,21 +17,9 @@ The camera and ultrasonic systems are not fused, and camera person detections do
 
 ## System architecture
 
-```mermaid
-flowchart TD
-    A[OV5647 Camera] --> B[Pi 4 / Picamera2]
-    B --> C[YOLO11n NCNN Person Detection]
-    C --> D[Bounding Box Height + Area]
-    D --> E[Person Distance Regression]
-    F[HC-SR04 Front / Left / Right] --> G[Pi GPIO / gpiozero]
-    G --> H[Timestamped JSON in /dev/shm]
-    H --> I[Front Sensor Obstacle Controller]
-    I --> J[USB Serial F / B / S + Heartbeat]
-    J --> K[Arduino Uno]
-    K --> L[TB6600 Driver]
-    L --> M[NEMA 23 Drive Motor]
-    N[NEMA 17 Steering Motor] -. separate, not Pi-integrated .-> O[Gear / Linkage / Front Casters]
-```
+![System architecture diagram](media/system-architecture.svg)
+
+The diagram summarizes the sensing, Raspberry Pi processing, safety path, Arduino Uno control, motor drivers, and platform connections. The report diagram's ESP32 label has been corrected to **Arduino Uno**, matching the hardware actually used.
 
 ## Hardware
 
